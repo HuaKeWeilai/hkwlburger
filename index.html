@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HKWL Burger · 零依赖汉堡按钮</title>
+<link rel="stylesheet" href="hamburger.css">
+<style>
+  :root {
+    --blue: #3BA5F5;
+    --navy: #12408C;
+    --cyan: #22C9D8;
+    --ink: #0f1c2e;
+    --muted: #6b7a90;
+    --line: rgba(120, 150, 190, .3);
+    --card: #ffffff;
+    --bg: #f6f9fe;
+  }
+  html[data-theme="dark"] {
+    --ink: #e8eef8;
+    --muted: #9aa8bd;
+    --line: rgba(255, 255, 255, .14);
+    --card: #131c2b;
+    --bg: #0b1420;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Microsoft YaHei", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .25s ease, color .25s ease;
+  }
+
+  /* ---------- 演示导航条 ---------- */
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    padding: 0 20px;
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: .4px;
+    text-decoration: none;
+  }
+  .brand-mark { width: 28px; height: 28px; }
+  .bar-right { display: flex; align-items: center; gap: 10px; }
+
+  .theme-toggle {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .theme-toggle:hover { border-color: var(--blue); }
+
+  /* ---------- 抽屉菜单（宿主侧样式，组件不管这个） ---------- */
+  .drawer {
+    position: fixed;
+    top: 72px;
+    right: 16px;
+    z-index: 9;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: min(280px, calc(100vw - 32px));
+    padding: 8px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 18px 50px rgba(15, 28, 46, .16);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px) scale(.98);
+    transform-origin: top right;
+    transition: opacity .22s ease, transform .22s ease, visibility .22s;
+  }
+  .drawer.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  .drawer a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 12px;
+    border-radius: 10px;
+    color: var(--ink);
+    font-size: 14.5px;
+    text-decoration: none;
+  }
+  .drawer a:hover { background: rgba(59, 165, 245, .1); }
+  .drawer a span { color: var(--muted); font-size: 11px; letter-spacing: .4px; }
+
+  /* ---------- 正文 ---------- */
+  .wrap { max-width: 880px; margin: 0 auto; padding: 44px 20px 60px; }
+
+  h1 {
+    margin: 0 0 10px;
+    font-size: 30px;
+    letter-spacing: -.4px;
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--blue);
+  }
+  .lead { margin: 0 0 30px; color: var(--muted); font-size: 15px; line-height: 1.7; }
+
+  .showcase {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 34px;
+  }
+  .case {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 26px 12px 20px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  .case-label {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: .6px;
+  }
+  .hw-burger.hw-lg { --hw-size: 52px; --hw-line-width: 24px; --hw-line-height: 3px; --hw-gap: 9px; --hw-radius: 15px; }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 34px;
+  }
+  .fact {
+    padding: 16px 18px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--blue);
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .fact b { display: block; margin-bottom: 3px; color: var(--navy); }
+  html[data-theme="dark"] .fact b { color: var(--blue); }
+
+  code {
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(59, 165, 245, .12);
+    color: var(--navy);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 13px;
+  }
+  html[data-theme="dark"] code { color: #9ed0ff; }
+
+  .demo-snippet {
+    padding: 18px 20px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow-x: auto;
+  }
+  .demo-snippet pre {
+    margin: 0;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+
+  footer {
+    margin-top: 40px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+
+  @media (max-width: 640px) {
+    .showcase { grid-template-columns: 1fr; }
+    .facts { grid-template-columns: 1fr; }
+    h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="brand" href="#">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="9" fill="#3BA5F5"/>
+      <path d="M9 9.5h14a3.2 3.2 0 0 1 3.2 3.2v6.4a3.2 3.2 0 0 1-3.2 3.2h-8.4l-4.2 3.8v-3.8H9A3.2 3.2 0 0 1 5.8 13.1V12.7A3.2 3.2 0 0 1 9 9.5Z" fill="#fff" opacity=".96"/>
+      <circle cx="23.4" cy="11.2" r="2.6" fill="#22C9D8"/>
+    </svg>
+    <span>HKWL</span>
+  </a>
+
+  <div class="bar-right">
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换深浅色">◐</button>
+    <button class="hw-burger" type="button"
+            data-hw-target="#demoMenu"
+            aria-controls="demoMenu"
+            data-hw-lock-scroll="true">
+      <span class="hw-burger__line"></span>
+      <span class="hw-burger__line"></span>
+      <span class="hw-burger__line"></span>
+    </button>
+  </div>
+</header>
+
+<div class="drawer" id="demoMenu">
+  <a href="#">首页 <span>home</span></a>
+  <a href="#">资源站 <span>resources</span></a>
+  <a href="#">校园论坛 <span>forum</span></a>
+  <a href="#">公益广告 <span>psa</span></a>
+  <a href="#">关于我们 <span>about</span></a>
+</div>
+
+<main class="wrap">
+  <h1>HKWL <em>Burger</em></h1>
+  <p class="lead">零依赖的汉堡按钮：三条横线滑成叉号，纯 CSS 动画 + 20 行状态管理。<br>
+     不引入图标字体，不依赖任何框架，约 3 KB。</p>
+
+  <section class="showcase">
+    <div class="case">
+      <button class="hw-burger" type="button" aria-expanded="false" aria-label="收起态" data-hw-static>
+        <span class="hw-burger__line"></span>
+        <span class="hw-burger__line"></span>
+        <span class="hw-burger__line"></span>
+      </button>
+      <span class="case-label">收起 CLOSED</span>
+    </div>
+    <div class="case">
+      <button class="hw-burger" type="button" aria-expanded="true" aria-label="展开态" data-hw-static>
+        <span class="hw-burger__line"></span>
+        <span class="hw-burger__line"></span>
+        <span class="hw-burger__line"></span>
+      </button>
+      <span class="case-label">展开 OPEN</span>
+    </div>
+    <div class="case">
+      <button class="hw-burger hw-lg" type="button" aria-expanded="false" aria-label="大号" data-hw-static>
+        <span class="hw-burger__line"></span>
+        <span class="hw-burger__line"></span>
+        <span class="hw-burger__line"></span>
+      </button>
+      <span class="case-label">52PX 可缩放</span>
+    </div>
+  </section>
+
+  <section class="facts">
+    <div class="fact"><b>零依赖</b>一个 CSS 文件 + 一个 JS 文件，无需 npm、无需构建。</div>
+    <div class="fact"><b>无障碍</b>用 <code>aria-expanded</code> 驱动，自动切换 aria-label，支持 ESC 关闭。</div>
+    <div class="fact"><b>跟随主题</b>颜色全部走 <code>currentColor</code> 与 CSS 变量，深色模式自动适配。</div>
+    <div class="fact"><b>可缩放</b>尺寸、线宽、间距、圆角都能用变量改，52px 照样清晰。</div>
+  </section>
+
+  <div class="demo-snippet">
+<pre>&lt;button class="hw-burger" type="button"
+        data-hw-target="#siteMenu"&gt;
+  &lt;span class="hw-burger__line"&gt;&lt;/span&gt;
+  &lt;span class="hw-burger__line"&gt;&lt;/span&gt;
+  &lt;span class="hw-burger__line"&gt;&lt;/span&gt;
+&lt;/button&gt;</pre>
+  </div>
+
+  <footer>HKWL Burger v1.0.0 · MIT License · 三条横线为通用 UI 符号，本实现为原创代码</footer>
+</main>
+
+<script src="hamburger.js"></script>
+<script>
+  var root = document.documentElement;
+  document.getElementById('themeToggle').addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+  });
+</script>
+</body>
+</html>

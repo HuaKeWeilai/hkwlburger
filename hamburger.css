@@ -1,0 +1,125 @@
+/*!
+ * HKWL Burger v1.0.0
+ * 零依赖汉堡按钮：三条横线 → X 的 CSS 动画
+ * MIT License
+ *
+ * 说明：三条横线是通用 UI 符号（1981 年 Xerox Star 起使用，早已进入公有领域）。
+ * 本实现为独立原创，不含任何图标字体、SVG 素材或第三方图标库代码。
+ */
+
+/* ========== 按钮本体 ========== */
+.hw-burger {
+  /* 尺寸与形状 */
+  --hw-size: 38px;           /* 按钮边长 */
+  --hw-line-width: 18px;     /* 单根横线长度 */
+  --hw-line-height: 2.5px;   /* 单根横线粗细 */
+  --hw-gap: 7px;             /* 横线间距（相对中线） */
+  --hw-radius: 11px;         /* 按钮圆角 */
+  --hw-line-radius: 2px;     /* 横线圆角 */
+
+  /* 颜色：默认跟随文字颜色，随宿主主题走 */
+  --hw-color: inherit;
+  --hw-background: transparent;
+  --hw-border-color: rgba(120, 150, 190, 0.32);
+  --hw-accent: #3ba5f5;      /* 悬停 / 焦点描边 */
+
+  --hw-duration: 0.28s;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: var(--hw-size);
+  height: var(--hw-size);
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--hw-border-color);
+  border-radius: var(--hw-radius);
+  background: var(--hw-background);
+  color: var(--hw-color);
+  font: inherit;
+  line-height: 0;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.hw-burger:hover {
+  border-color: var(--hw-accent);
+}
+
+.hw-burger:active {
+  transform: translateY(0.5px);
+}
+
+.hw-burger:focus-visible {
+  outline: 2px solid var(--hw-accent);
+  outline-offset: 2px;
+}
+
+/* ========== 三条横线 ========== */
+.hw-burger__line {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--hw-line-width);
+  height: var(--hw-line-height);
+  /* 用负外边距做像素级居中，避免 0.5px 偏移模糊 */
+  margin-top: calc(var(--hw-line-height) / -2);
+  margin-left: calc(var(--hw-line-width) / -2);
+  border-radius: var(--hw-line-radius);
+  background: currentColor;
+  pointer-events: none;
+  will-change: transform;
+  transition: transform var(--hw-duration) cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.18s ease;
+}
+
+.hw-burger__line:nth-child(1) {
+  transform: translateY(calc(var(--hw-gap) * -1));
+}
+.hw-burger__line:nth-child(3) {
+  transform: translateY(var(--hw-gap));
+}
+
+/* ========== 展开态（叉号） ========== */
+/* 用 aria-expanded 驱动，JS 只需切换属性；同时兼容 is-open / open 类名 */
+.hw-burger[aria-expanded="true"] .hw-burger__line:nth-child(1),
+.hw-burger.is-open .hw-burger__line:nth-child(1),
+.hw-burger.open .hw-burger__line:nth-child(1) {
+  transform: translateY(0) rotate(45deg);
+}
+
+.hw-burger[aria-expanded="true"] .hw-burger__line:nth-child(2),
+.hw-burger.is-open .hw-burger__line:nth-child(2),
+.hw-burger.open .hw-burger__line:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0.45);
+}
+
+.hw-burger[aria-expanded="true"] .hw-burger__line:nth-child(3),
+.hw-burger.is-open .hw-burger__line:nth-child(3),
+.hw-burger.open .hw-burger__line:nth-child(3) {
+  transform: translateY(0) rotate(-45deg);
+}
+
+/* ========== 无障碍：尊重系统减弱动效设置 ========== */
+@media (prefers-reduced-motion: reduce) {
+  .hw-burger,
+  .hw-burger__line {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ========== 可选：深色主题片段 ========== */
+/*
+html[data-theme="dark"] .hw-burger {
+  --hw-color: #e8eef8;
+  --hw-background: rgba(23, 33, 50, 0.72);
+  --hw-border-color: rgba(255, 255, 255, 0.14);
+}
+*/
