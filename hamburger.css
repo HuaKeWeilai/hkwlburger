@@ -1,27 +1,39 @@
 /*!
- * HKWL Burger v1.0.0
- * 零依赖汉堡按钮：三条横线 → X 的 CSS 动画
- * MIT License
+ * HKWL Burger v2.0.0
+ * 零依赖汉堡按钮：三条横线 → X 的 CSS 动画，自动跟随深浅主题
+ * MIT License · https://github.com/HuaKeWeilai/hkwlburger
  *
  * 说明：三条横线是通用 UI 符号（1981 年 Xerox Star 起使用，早已进入公有领域）。
  * 本实现为独立原创，不含任何图标字体、SVG 素材或第三方图标库代码。
+ *
+ * v2.0.0 变更（相对 v1.0.0）
+ *  1. 深色模式自动适配：prefers-color-scheme 与 [data-theme="dark"] 双通道，
+ *     不再出现「深色下三条线还是黑的」——v1 的 color:inherit 会继承到按钮
+ *     的 UA 默认色（近黑）。现在颜色来自 --hw-color，并按主题显式给出。
+ *  2. 新增 .hw-burger--mobile-only：桌面自动隐藏、900px 以下才显示，
+ *     同时压住任何宿主样式里的 display:inline-flex!important。
+ *  3. 新增 .hw-burger--ghost 无边框变体（纯图标，无背景无描边）。
+ *  4. 悬停微上浮 + 阴影，与站内页头按钮（40×40 / 圆角 12）视觉统一。
+ *  5. 尺寸默认放大到 40px，横线 18×2px，间距 6px。
+ *  6. 焦点环、按压反馈、prefers-reduced-motion 全部保留并细化。
  */
 
 /* ========== 按钮本体 ========== */
 .hw-burger {
   /* 尺寸与形状 */
-  --hw-size: 38px;           /* 按钮边长 */
-  --hw-line-width: 18px;     /* 单根横线长度 */
-  --hw-line-height: 2.5px;   /* 单根横线粗细 */
-  --hw-gap: 7px;             /* 横线间距（相对中线） */
-  --hw-radius: 11px;         /* 按钮圆角 */
-  --hw-line-radius: 2px;     /* 横线圆角 */
+  --hw-size: 40px;            /* 按钮边长 */
+  --hw-line-width: 18px;      /* 单根横线长度 */
+  --hw-line-height: 2px;      /* 单根横线粗细 */
+  --hw-gap: 6px;              /* 横线间距（相对中线） */
+  --hw-radius: 12px;          /* 按钮圆角 */
+  --hw-line-radius: 2px;      /* 横线圆角 */
 
-  /* 颜色：默认跟随文字颜色，随宿主主题走 */
-  --hw-color: inherit;
+  /* 颜色：浅色主题默认值；深色见下方主题块 */
+  --hw-color: #16233a;
   --hw-background: transparent;
   --hw-border-color: rgba(120, 150, 190, 0.32);
-  --hw-accent: #3ba5f5;      /* 悬停 / 焦点描边 */
+  --hw-accent: #3ba5f5;       /* 悬停 / 焦点描边 */
+  --hw-shadow: 0 6px 16px rgba(17, 40, 74, 0.12);
 
   --hw-duration: 0.28s;
 
@@ -38,22 +50,26 @@
   border: 1px solid var(--hw-border-color);
   border-radius: var(--hw-radius);
   background: var(--hw-background);
-  color: var(--hw-color);
+  color: var(--hw-color);          /* 关键：不要再写 inherit */
   font: inherit;
   line-height: 0;
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease,
+              box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .hw-burger:hover {
   border-color: var(--hw-accent);
+  box-shadow: var(--hw-shadow);
+  transform: translateY(-1px);
 }
 
 .hw-burger:active {
-  transform: translateY(0.5px);
+  transform: translateY(0);
+  box-shadow: none;
 }
 
 .hw-burger:focus-visible {
@@ -72,7 +88,7 @@
   margin-top: calc(var(--hw-line-height) / -2);
   margin-left: calc(var(--hw-line-width) / -2);
   border-radius: var(--hw-line-radius);
-  background: currentColor;
+  background: currentColor;        /* 跟随 --hw-color */
   pointer-events: none;
   will-change: transform;
   transition: transform var(--hw-duration) cubic-bezier(0.4, 0, 0.2, 1),
@@ -107,6 +123,52 @@
   transform: translateY(0) rotate(-45deg);
 }
 
+/* ========== 变体 A：只在窄屏出现 ========== */
+/* 桌面端强制隐藏，900px 以下恢复；用 !important 压住宿主页面的补丁层 */
+.hw-burger--mobile-only {
+  display: none !important;
+}
+@media (max-width: 900px) {
+  .hw-burger--mobile-only {
+    display: inline-flex !important;
+  }
+}
+
+/* ========== 变体 B：无边框纯图标 ========== */
+.hw-burger--ghost {
+  --hw-background: transparent;
+  --hw-border-color: transparent;
+}
+.hw-burger--ghost:hover {
+  box-shadow: none;
+  border-color: transparent;
+  background: rgba(120, 150, 190, 0.14);
+}
+
+/* ========== 深色主题：两条通道都覆盖 ========== */
+/* 通道一：系统级（未手动指定主题时生效） */
+@media (prefers-color-scheme: dark) {
+  .hw-burger {
+    --hw-color: #eaf0f8;
+    --hw-border-color: rgba(255, 255, 255, 0.16);
+    --hw-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  }
+}
+
+/* 通道二：站点自己控制主题（html[data-theme] 或 body[data-theme]） */
+[data-theme="dark"] .hw-burger {
+  --hw-color: #eaf0f8;
+  --hw-border-color: rgba(255, 255, 255, 0.16);
+  --hw-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+/* 显式浅色主题优先，避免「系统深色 + 站点浅色」时按钮变白字 */
+[data-theme="light"] .hw-burger {
+  --hw-color: #16233a;
+  --hw-border-color: rgba(120, 150, 190, 0.32);
+  --hw-shadow: 0 6px 16px rgba(17, 40, 74, 0.12);
+}
+
 /* ========== 无障碍：尊重系统减弱动效设置 ========== */
 @media (prefers-reduced-motion: reduce) {
   .hw-burger,
@@ -114,12 +176,3 @@
     transition-duration: 0.01ms !important;
   }
 }
-
-/* ========== 可选：深色主题片段 ========== */
-/*
-html[data-theme="dark"] .hw-burger {
-  --hw-color: #e8eef8;
-  --hw-background: rgba(23, 33, 50, 0.72);
-  --hw-border-color: rgba(255, 255, 255, 0.14);
-}
-*/

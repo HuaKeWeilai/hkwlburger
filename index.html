@@ -130,7 +130,7 @@
 
   .showcase {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 14px;
     margin-bottom: 34px;
   }
@@ -244,8 +244,9 @@
 
 <main class="wrap">
   <h1>HKWL <em>Burger</em></h1>
-  <p class="lead">零依赖的汉堡按钮：三条横线滑成叉号，纯 CSS 动画 + 20 行状态管理。<br>
-     不引入图标字体，不依赖任何框架，约 3 KB。</p>
+  <p class="lead">零依赖的汉堡按钮：三条横线滑成叉号，纯 CSS 动画 + 状态机控制。<br>
+     不引入图标字体，不依赖任何框架；深浅色自动适配，桌面端可自动隐藏。<br>
+     <b>v2.0.0</b>：修掉深色模式下三条线仍是黑色的问题，并新增窄屏专属与无边框两个变体。</p>
 
   <section class="showcase">
     <div class="case">
@@ -272,25 +273,36 @@
       </button>
       <span class="case-label">52PX 可缩放</span>
     </div>
+    <div class="case">
+      <button class="hw-burger hw-burger--ghost" type="button" aria-expanded="false" aria-label="无边框" data-hw-static>
+        <span class="hw-burger__line"></span>
+        <span class="hw-burger__line"></span>
+        <span class="hw-burger__line"></span>
+      </button>
+      <span class="case-label">GHOST 无边框</span>
+    </div>
   </section>
 
   <section class="facts">
     <div class="fact"><b>零依赖</b>一个 CSS 文件 + 一个 JS 文件，无需 npm、无需构建。</div>
-    <div class="fact"><b>无障碍</b>用 <code>aria-expanded</code> 驱动，自动切换 aria-label，支持 ESC 关闭。</div>
-    <div class="fact"><b>跟随主题</b>颜色全部走 <code>currentColor</code> 与 CSS 变量，深色模式自动适配。</div>
+    <div class="fact"><b>无障碍</b>用 <code>aria-expanded</code> 驱动，自动切换 aria-label，支持 ESC 关闭、焦点归还。</div>
+    <div class="fact"><b>深浅自动适配</b>同时认 <code>prefers-color-scheme</code> 和 <code>data-theme</code>，深色下自动转浅色线条，不用手写覆盖。</div>
+    <div class="fact"><b>只在窄屏出现</b>加 <code>hw-burger--mobile-only</code>，桌面自动隐藏、900px 以下出现，并能压住宿主的 <code>display:inline-flex!important</code>。</div>
     <div class="fact"><b>可缩放</b>尺寸、线宽、间距、圆角都能用变量改，52px 照样清晰。</div>
+    <div class="fact"><b>不会重复绑定</b>init 幂等 + 单一捕获事件，中途引入两次也只响应一次，不会点一下弹出又立刻关掉。</div>
   </section>
 
   <div class="demo-snippet">
-<pre>&lt;button class="hw-burger" type="button"
-        data-hw-target="#siteMenu"&gt;
+<pre>&lt;button class="hw-burger hw-burger--mobile-only" type="button"
+        data-hw-target="#siteMenu"
+        data-hw-breakpoint="900"&gt;
   &lt;span class="hw-burger__line"&gt;&lt;/span&gt;
   &lt;span class="hw-burger__line"&gt;&lt;/span&gt;
   &lt;span class="hw-burger__line"&gt;&lt;/span&gt;
 &lt;/button&gt;</pre>
   </div>
 
-  <footer>HKWL Burger v1.0.0 · MIT License · 三条横线为通用 UI 符号，本实现为原创代码</footer>
+  <footer>HKWL Burger v2.0.0 · MIT License · 三条横线为通用 UI 符号，本实现为原创代码</footer>
 </main>
 
 <script src="hamburger.js"></script>
